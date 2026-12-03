@@ -57,3 +57,11 @@ def test_category_stats(sample_db):
     umbrella = next(row for row in stats if row["類別"] == "\u96e8\u5098")
     assert umbrella["總件數"] == 2
     assert umbrella["待認領"] == 2
+
+def test_find_items_excludes_claimed_items(sample_db):
+    repository.mark_claimed(sample_db, 1, "小明")
+    items = repository.find_items(sample_db)
+    item_ids = [item["id"] for item in items]
+    assert 1 not in item_ids
+    assert 2 in item_ids
+    assert 3 in item_ids
