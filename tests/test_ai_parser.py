@@ -26,3 +26,29 @@ def test_parse_reply_fields(reply, user_text, field, expected):
 
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+
+def test_parse_reply_extracts_item_id():
+    result = ai_parser.parse_reply("認領|雨傘|圖書館", "我要認領 3 號")
+    assert result["action"] == "認領"
+    assert result["item_id"] == 3
+
+
+def test_parse_reply_empty_response():
+    result = ai_parser.parse_reply("", "我想找東西")
+    assert result["action"] == "未知"
+    assert result["category"] == "未知"
+    assert result["location"] == "未知"
+    assert result["item_id"] is None
+
+
+def test_parse_reply_ignores_unknown_values():
+    result = ai_parser.parse_reply("奇怪動作|奇怪物品|奇怪地點", "我要找東西")
+    assert result["action"] == "未知"
+    assert result["category"] == "未知"
+    assert result["location"] == "未知"
+
+
+def test_make_fake_ask_returns_answer():
+    ask = ai_parser.make_fake_ask({"測試": "查詢|雨傘|圖書館"})
+    assert ask("測試") == "查詢|雨傘|圖書館"
+    assert ask("不存在的內容") == ""

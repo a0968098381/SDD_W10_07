@@ -21,3 +21,39 @@ def test_get_item_not_found_returns_none(db):
 
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+
+def test_get_item_returns_complete_data(sample_db):
+    item = repository.get_item(sample_db, 1)
+    assert item["id"] == 1
+    assert item["category"] == "\u96e8\u5098"
+    assert item["location"] == "\u5716\u66f8\u9928"
+    assert item["status"] == "\u5f85\u8a8d\u9818"
+
+
+def test_find_items_by_category(sample_db):
+    items = repository.find_items(sample_db, category="\u96e8\u5098")
+    assert [item["id"] for item in items] == [1, 3]
+
+
+def test_find_items_by_location(sample_db):
+    items = repository.find_items(sample_db, location="\u9910\u5ef3")
+    assert [item["id"] for item in items] == [2]
+
+
+def test_mark_claimed_updates_item(sample_db):
+    assert repository.mark_claimed(sample_db, 1, "\u5c0f\u660e") is True
+    item = repository.get_item(sample_db, 1)
+    assert item["status"] == "\u5df2\u8a8d\u9818"
+    assert item["claimer"] == "\u5c0f\u660e"
+
+
+def test_count_claimed_by(sample_db):
+    repository.mark_claimed(sample_db, 1, "\u5c0f\u660e")
+    assert repository.count_claimed_by(sample_db, "\u5c0f\u660e") == 1
+
+
+def test_category_stats(sample_db):
+    stats = repository.category_stats(sample_db)
+    umbrella = next(row for row in stats if row["類別"] == "\u96e8\u5098")
+    assert umbrella["總件數"] == 2
+    assert umbrella["待認領"] == 2
