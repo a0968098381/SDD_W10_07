@@ -25,3 +25,35 @@ def test_claim(sample_db, item_id, claimer, expected_ok):
 
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+
+def test_search_without_conditions_returns_failure(sample_db):
+    result = service.search(sample_db)
+    assert result["ok"] is False
+
+
+def test_claim_without_name_returns_failure(sample_db):
+    result = service.claim(sample_db, 1, "")
+    assert result["ok"] is False
+
+
+def test_claim_already_claimed_item_returns_failure(sample_db):
+    import repository
+    repository.mark_claimed(sample_db, 1, "小明")
+    result = service.claim(sample_db, 1, "小華")
+    assert result["ok"] is False
+
+def test_search_without_conditions_returns_failure(sample_db):
+    result = service.search(sample_db)
+    assert result["ok"] is False
+
+
+def test_claim_without_name_returns_failure(sample_db):
+    result = service.claim(sample_db, 1, "")
+    assert result["ok"] is False
+
+
+def test_claim_already_claimed_item_returns_failure(sample_db):
+    import repository
+    repository.mark_claimed(sample_db, 1, "小明")
+    result = service.claim(sample_db, 1, "小華")
+    assert result["ok"] is False
