@@ -1,4 +1,4 @@
-﻿from SDD_W10_07.tests.conftest import sample_db
+﻿from tests.conftest import sample_db
 import pytest
 import service
 import repository
