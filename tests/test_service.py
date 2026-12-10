@@ -1,4 +1,5 @@
-﻿import pytest
+﻿from tests.conftest import sample_db
+import pytest
 import service
 import repository
 
@@ -37,3 +38,7 @@ def test_search_nonexistent_category_returns_no_items(sample_db):
     result = service.search(sample_db, category="不存在的分類")
     assert result["ok"] is True
     assert result["data"]["items"] == []
+
+# ---------------- W12 第⼀輪 ----------------
+def test_w12_count_waiting(sample_db):
+    assert service.count_waiting(sample_db) == 3
